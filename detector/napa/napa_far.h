@@ -66,6 +66,9 @@ struct Config {
   // Bits of slack of NAPA's early decode (on the first, unrefined fit; patches/napa-01-early-slack.patch).
   // 2 is NAPA's built-in value; tests/napa-profile/README.md has the sweep.
   int early_slack = 2;
+  // Smallest blob on NAPA's finest level, in samples (patches/napa-05-min-blob0.patch). 0 is NAPA's 7 (about
+  // 14 px at min_tag_px 22); 5 finds 10-14 px tags (docs/SPOT-COMPARISON.md). Pending a TXMAN1 replay.
+  int min_blob0 = 0;
 };
 
 struct Counters {
