@@ -103,6 +103,7 @@ int Detector::Merge(const void *dets, int n, int ox, int oy, bool far, std::vect
   const napa_detection *d = static_cast<const napa_detection *>(dets);
   static const int perm[4] = {1, 0, 3, 2};
   int kept = 0;
+  cnt_.truncated += n >= kMaxOut;
   for (int i = 0; i < n; ++i) {
     if (d[i].decision_margin < cfg_.min_margin) continue;
     Tag t;
@@ -258,7 +259,10 @@ std::vector<Tag> Detector::Finish() {
   napa_detection d[kMaxOut];
   auto t0 = std::chrono::steady_clock::now();
   int n = napa_stream_finish(stream_, d, kMaxOut);
-  Merge(d, n, 0, 0, false, out);
+  if (n < 0)  // allocation failed in the stream: detect the whole frame rather than report no tags
+    Run(s_img_, s_w_, s_h_, s_stride_, cfg_.far ? cfg_.base_min_tag_px : cfg_.min_tag_px, 0, 0, false, out);
+  else
+    Merge(d, n, 0, 0, false, out);
   cnt_.base_ms += s_base_ms_ + Ms(t0);
   if (!cfg_.far) return out;
   Crops(s_img_, s_w_, s_h_, s_stride_, s_now_, out);

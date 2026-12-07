@@ -73,6 +73,7 @@ struct Config {
 
 struct Counters {
   long frames = 0, sweeps = 0, crops = 0, far_tags = 0;
+  long truncated = 0;  // NAPA calls that hit kMaxOut (128) detections: the rest were dropped
   double base_ms = 0, sweep_ms = 0, crop_ms = 0;
 };
 

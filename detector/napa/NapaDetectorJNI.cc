@@ -12,7 +12,7 @@
 //                  int farMinTagPx, double sweepsPerSecond)
 //   void setEarlySlack(long handle, int slack)      early-decode slack bits 0-3 (default 2, NAPA's)
 //   AprilTagDetection[] detect(long handle, long dataAddr, int width, int height, int step)
-//   double[] stats(long handle)  frames, base ms, crops, crop ms, sweeps, sweep ms, far tags
+//   double[] stats(long handle)  frames, base ms, crops, crop ms, sweeps, sweep ms, far tags, truncated
 // Streaming NAPA (patches/napa-03-streaming.patch, tests/napa-stream; off by default):
 //   boolean streamAvailable()    libspectrum-stream.so could be opened (the streaming decoder)
 //   int streamDecodeGray(long rawFramePtr, long dataAddr, int width, int height, int step)
@@ -208,8 +208,10 @@ JNIEXPORT jlong JNICALL Java_org_photonvision_jni_NapaDetectorJNI_create(JNIEnv 
   std::string fam = "tag36h11";
   if (family) {
     const char *c = env->GetStringUTFChars(family, nullptr);
-    if (c) fam = c;
-    env->ReleaseStringUTFChars(family, c);
+    if (c) {
+      fam = c;
+      env->ReleaseStringUTFChars(family, c);
+    }
   }
   auto d = std::make_unique<Napa>(fam);
   if (!d->det.ok()) return 0;
@@ -363,11 +365,17 @@ extern "C" {
 JNIEXPORT jdoubleArray JNICALL Java_org_photonvision_jni_NapaDetectorJNI_stats(JNIEnv *env, jclass, jlong h) {
   auto *n = Handle(h);
   if (!n) return nullptr;
-  const auto c = n->det.GetCounters();
-  const double v[7] = {static_cast<double>(c.frames), c.base_ms,    static_cast<double>(c.crops), c.crop_ms,
-                       static_cast<double>(c.sweeps), c.sweep_ms, static_cast<double>(c.far_tags)};
-  jdoubleArray arr = env->NewDoubleArray(7);
-  if (arr) env->SetDoubleArrayRegion(arr, 0, 7, v);
+  auto c = n->det.GetCounters();
+  if (n->sink) {  // streamed frames ran on the watcher's detector
+    const auto s = n->sink->det.GetCounters();
+    c.frames += s.frames, c.base_ms += s.base_ms, c.crops += s.crops, c.crop_ms += s.crop_ms;
+    c.sweeps += s.sweeps, c.sweep_ms += s.sweep_ms, c.far_tags += s.far_tags, c.truncated += s.truncated;
+  }
+  const double v[8] = {static_cast<double>(c.frames), c.base_ms,    static_cast<double>(c.crops), c.crop_ms,
+                       static_cast<double>(c.sweeps), c.sweep_ms, static_cast<double>(c.far_tags),
+                       static_cast<double>(c.truncated)};
+  jdoubleArray arr = env->NewDoubleArray(8);
+  if (arr) env->SetDoubleArrayRegion(arr, 0, 8, v);
   return arr;
 }
 
