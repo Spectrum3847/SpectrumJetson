@@ -6,7 +6,7 @@ and the tests. The 2027 PhotonVision app is the fork `Spectrum3847/photonvision`
 JetPack 6). Docs with a **Historical** banner are records, not instructions.
 
 Current setup: **NAPA (CPU) is the primary tag detector**, the GPU detector is the fallback, and far
-search is off. The newest fork work is on `sc/mjpeg-napa`, not yet merged into `spectrum-2027`.
+search is off. The fork's current branch is `spectrum-2027`.
 
 ## Map
 - `config.env`: team settings the scripts source (TEAM_NUMBER, L4T_VERSION, ...).
