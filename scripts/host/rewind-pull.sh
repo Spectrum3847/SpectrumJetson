@@ -31,7 +31,10 @@ for a in "$@"; do
   esac
 done
 
-mapfile -t sessions < <("${SSH[@]}" "ls -1 $REMOTE 2>/dev/null")
+listing=$("${SSH[@]}" -o BatchMode=yes "ls -1 $REMOTE 2>/dev/null; true") \
+  || { echo "Can't reach the Jetson ($JETSON_USER@$JETSON)." >&2; exit 1; }
+sessions=()
+[[ -n $listing ]] && mapfile -t sessions <<<"$listing"
 if [[ ${#sessions[@]} -eq 0 ]]; then echo "No recordings on the Jetson ($JETSON)."; exit 0; fi
 if [[ $list == 1 ]]; then
   "${SSH[@]}" "cd $REMOTE && du -sh -- * | sort -k2"

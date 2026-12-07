@@ -73,7 +73,7 @@ def main() -> None:
     seen: list[str] = cameras()  # the cameras from before the trouble
     seen_at = time.time()
     proc = subprocess.Popen(["journalctl", "-k", "-f", "-n", "0", "-o", "cat"],
-                            stdout=subprocess.PIPE, text=True, bufsize=1)
+                            stdout=subprocess.PIPE, text=True, errors="replace", bufsize=1)
     assert proc.stdout
     for line in proc.stdout:
         if time.time() - seen_at > 5:

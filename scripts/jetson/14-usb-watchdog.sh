@@ -24,6 +24,7 @@ case ${1:-} in
 [Unit]
 Description=SpectrumJetson USB controller watchdog
 After=systemd-journald.service
+StartLimitIntervalSec=0
 
 [Service]
 ExecStart=/usr/bin/python3 $BIN

@@ -34,8 +34,10 @@ echo "==> Checking the backup's checksums"
 
 echo
 echo "This ERASES the Jetson's SSD and replaces it with the backup from $(basename "$BACKUP")."
-read -r -p "Type 'restore' to continue: " answer
-[[ $answer == restore ]] || { echo "Cancelled."; exit 1; }
+if [[ ${YES:-} != 1 ]]; then  # YES=1 skips the question, as in 02-flash-nvme.sh
+  read -r -p "Type 'restore' to continue: " answer
+  [[ $answer == restore ]] || { echo "Cancelled."; exit 1; }
+fi
 
 if ! lsusb -d "$RCM_USB_ID" >/dev/null; then
   echo "Put the Jetson in Force Recovery Mode:"

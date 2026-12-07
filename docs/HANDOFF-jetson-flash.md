@@ -1,5 +1,7 @@
 # Handoff: flashing the Jetson Orin Nano Super (Spectrum 3847/8515)
 
+> **Historical.** Kept for the record; it may not match the current setup. Current state: `README.md`, then `docs/TECHNICAL.md`.
+
 You are helping flash a **Jetson Orin Nano Super Developer Kit** to an **NVMe
 SSD** from an **Ubuntu 22.04 x86-64 host**, then build the vision stack on it.
 This brief is self-contained — you were not part of the conversation that

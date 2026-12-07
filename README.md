@@ -76,7 +76,7 @@ The rest of this README explains what each step does and why.
 | `scripts/host/` | Run on the laptop: flash the Jetson, back up and restore its SSD, set it up |
 | `scripts/jetson/` | Run on the Jetson, in number order (`01-…14`), plus its helpers (`spectrum-clocks`, `spectrum-rt`, the fan, health check, camera firmware tools) |
 | `detector/` | Our wrapper around the GPU detector (`GpuDetectorJNI.cc`), the hardware JPEG decoder, and replay tools that run recordings through the detector (`detector-replay`, `fieldcal_detect`) |
-| `patches/` | Our changes to the GPU detector (`detector-01…12`) and the 2026 PhotonVision patches (`photonvision-NN`, kept for history: the 2027 fork carries them as commits) |
+| `patches/` | Our changes to the GPU detector (`detector-NN`, `gpudetector-NN`), to NAPA (`napa-NN`, applied by `scripts/jetson/napa-src.sh`) and the 2026 PhotonVision patches (`photonvision-NN`, kept for history: the 2027 fork carries them as commits) |
 | `kernel/` | Our changes to Linux's USB camera driver (`uvcvideo`) |
 | `robot-vision/` | The **robot-side** Java library: reads the Jetson's results, checks and fuses them into the robot's pose |
 | `calibrations/` | Lens calibrations for our cameras, by camera serial |
@@ -171,7 +171,7 @@ After flashing, the Jetson boots from the SSD and shows up on the laptop as a US
 | 2 | GPU detector `libspectrum-gpu-apriltag.so` | Jetson | `jetson/07-build-gpu-detector.sh`, then `08-select-detector.sh gpu` | Austin Schuh's current code (see below), our `patches/detector-NN`, and our JNI wrapper in `detector/`. It also builds the JPEG-hardware decoder (`libspectrumnvjpg.so`, gray and colour, both engines). `08` installs both and writes the detector's settings: `--mwbd 20` and `--mse 10` are the defaults we run. Settings you don't give keep their current value (`--defaults` resets them); it prints what changed. |
 | 3 | PhotonVision fork jar | Laptop | `host/03-build-photonvision-fork.sh`, then `jetson/06-install-fork-jar.sh` | Branch `spectrum-2027` of our fork. It builds on the laptop instead of taxing the Jetson; the Jetson runs it on Java 25. The build also bundles the training site (`training/`) as the sidebar's Documentation page, so the course works on the robot with no internet. |
 | 4 | Camera driver with a bandwidth cap | Jetson | `jetson/11-uvcvideo-payload-cap.sh --install` | Needed for 3–4 cameras on the USB-A ports (see Performance). Built from NVIDIA's own r39 kernel source. |
-| 5 | Robot tuning | Jetson | `jetson/09-robot-tuning.sh` | Steps 1–16, below. Step 15 (`spectrum-rt`, low-jitter camera threads) is installed but **off**; step 16 (`spectrum-clocks`, lower clocks when idle) is on. |
+| 5 | Robot tuning | Jetson | `jetson/09-robot-tuning.sh` | Steps 1–17, below. Step 15 (`spectrum-rt`, low-jitter camera threads) is installed but **off**; step 16 (`spectrum-clocks`, lower clocks when idle) is on. |
 | 6 | USB controller watchdog | Jetson | `jetson/14-usb-watchdog.sh --install` | Resets the USB controller if the kernel says it died, so the cameras come back without a person. It never reboots (see Known issues). |
 | 7 | TensorRT backend `libspectrumtrt.so` | Jetson | built by `07-build-gpu-detector.sh`; install to `/usr/lib` | Game-piece detection. Models go in with `jetson/12-install-yolo-model.sh`. Deferred on JetPack 7. |
 

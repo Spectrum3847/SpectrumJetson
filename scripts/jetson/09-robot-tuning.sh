@@ -364,6 +364,7 @@ sudo tee "$FAN_GUARD_UNIT" >/dev/null <<UNIT
 Description=Fanless heatsink: fan off, frame-rate cap at 95 C (SpectrumJetson; started by spectrum-fan off)
 After=nvfancontrol.service jetson-clocks.service
 Conflicts=nvfancontrol.service
+StartLimitIntervalSec=0
 
 [Service]
 ExecStart=$FAN_GUARD
