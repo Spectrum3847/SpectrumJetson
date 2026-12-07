@@ -67,9 +67,11 @@ mkdir -p "$W/stock"
 if [[ $KVER =~ ^[0-9.]+-[0-9]+-tegra$ ]]; then
   if [[ ! -s $W/stock/uvc_video.c ]]; then
     rel=$(sed -nE 's/^# R([0-9]+) \(release\), REVISION: ([0-9]+)\.([0-9]+).*/r\1_release_v\2.\3/p' /etc/nv_tegra_release)
-    [[ -s $W/public_sources.tbz2 ]] || curl -fL --retry 3 -o "$W/public_sources.tbz2.part" \
-      "https://developer.nvidia.com/downloads/embedded/l4t/$rel/sources/public_sources.tbz2" \
-      && mv "$W/public_sources.tbz2.part" "$W/public_sources.tbz2"
+    if [[ ! -s $W/public_sources.tbz2 ]]; then
+      curl -fL --retry 3 -o "$W/public_sources.tbz2.part" \
+        "https://developer.nvidia.com/downloads/embedded/l4t/$rel/sources/public_sources.tbz2"
+      mv "$W/public_sources.tbz2.part" "$W/public_sources.tbz2"
+    fi
     tar xjf "$W/public_sources.tbz2" -C "$W" Linux_for_Tegra/source/kernel_src.tbz2
     tar xjf "$W/Linux_for_Tegra/source/kernel_src.tbz2" -C "$W" --wildcards 'kernel/kernel-*/drivers/media/usb/uvc/*'
     cp "$W"/kernel/kernel-*/drivers/media/usb/uvc/* "$W/stock/"

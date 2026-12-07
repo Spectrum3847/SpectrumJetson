@@ -27,6 +27,10 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 LOGS=$HOME/install-logs
 DONE=$LOGS/done
 mkdir -p "$LOGS"; touch "$DONE"
+# One install at a time: re-running setup-jetson.sh while an earlier nohup'd install.sh still runs
+# would fight it over apt's lock and the same step logs.
+exec 9>"$LOGS/lock"
+flock -n 9 || { echo "install.sh is already running (see $LOGS)." >&2; exit 1; }
 
 JAR="" MODEL="" SETTINGS="" FROM="" ONLY="" PREBUILT=""
 while [[ $# -gt 0 ]]; do
@@ -174,7 +178,7 @@ for s in "${STEPS[@]}"; do
   t0=$SECONDS
   # errexit and pipefail inside each step: a failing command in the middle (or on the left of a
   # pipe, like smartctl | tee) fails the step instead of being hidden by the last command's 0.
-  timeout -k 30 "$limit" bash -c "set -eo pipefail; $cmd" >"$LOGS/$name.log" 2>&1; rc=$?
+  timeout -k 30 "$limit" bash -c "set -eo pipefail; $cmd" >"$LOGS/$name.log" 2>&1 9>&-; rc=$?
   if [[ $rc -eq 124 || $rc -eq 137 ]]; then
     echo "TIMEOUT: $name ran past $((limit / 60)) min. Last lines of its log:"; tail -15 "$LOGS/$name.log"; exit 1
   elif [[ $rc -ne 0 ]]; then

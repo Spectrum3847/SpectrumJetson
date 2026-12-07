@@ -1,5 +1,7 @@
 # Upstream PhotonVision port (patches 00, 11, 12)
 
+> **Historical.** Kept for the record; it may not match the current setup. Current state: `README.md`, then `docs/TECHNICAL.md`.
+
 What we brought in from upstream PhotonVision on 2026-09-24, and what to watch for. The port was
 done by a Claude subagent in a separate clone (`~/build/pv-upstream`), then built with our real
 build script and bench-tested on the Jetson. For the setup itself, see the [README](../README.md).

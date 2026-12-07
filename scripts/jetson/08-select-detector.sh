@@ -8,7 +8,8 @@
 #                              [--graphs 0|1] [--chain 0|1] [--far on|off] [--defaults] [--no-restart]
 #        08-select-detector.sh --gpu-level list     (what each level does; changes nothing)
 #   gpu       our GPU detector: Austin Schuh's CUDA AprilTag code from frc971/bos + our patches
-#             (07-build-gpu-detector.sh). The one the robot uses.
+#             (07-build-gpu-detector.sh). The fallback: NAPA on the CPU is primary ("Tags on CPU
+#             (NAPA)" in PhotonVision; 07-build-napa-detector.sh), which this script doesn't select.
 #   gpu-4143  the older FRC-Team-4143/GpuDetectorJNI build + our patches (05-build-gpudetector.sh)
 #   (Before 2026-10-31 these were "bos" and "4143"; both still work.)
 #   --mwbd N         min_white_black_diff (gpu build only; default 20, the robot config: the detector
@@ -80,7 +81,7 @@ uncalibrated cameras run the CPU path at levels 3-5 alike. ~ = estimate.
         in the graph (detector-16).      (~+1% GPU) vs L3     (~5% of a core)       (best)
  3      refine 0: CPU corners, refine,   baseline             1045 us/frame         1975 us
         decode; graphs + chain on.                            (~13% of a core)
-        Today's default.
+        The default level (far search itself is off for now).
  2      L3 + far search off.             frees the far search only while no camera has a good
                                          view: measured 19.4 -> 16.5% GPU (5 cameras), -0.4 W.
                                          Costs range (tags under ~20 px).

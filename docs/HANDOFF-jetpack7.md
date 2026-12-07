@@ -1,5 +1,7 @@
 # Handoff: moving the Jetson to JetPack 7.2.1 (2026-10-30)
 
+> **Historical.** Kept for the record; it may not match the current setup. Current state: `README.md`, then `docs/TECHNICAL.md`.
+
 Off-season, for the 2027 season (starts January, first event March). The old SSD gets erased.
 
 ## Why
