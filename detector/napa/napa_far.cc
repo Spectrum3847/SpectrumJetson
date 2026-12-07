@@ -94,6 +94,7 @@ int Detector::Run(const uint8_t *img, int w, int h, int stride, int min_tag, int
   napa_params p{min_tag, cfg_.max_hamming, cfg_.min_contrast, cfg_.min_border_cells, cfg_.sharpening_x100};
   napa_detection d[kMaxOut];
   napa_set_early_slack(det_, cfg_.early_slack);
+  napa_set_min_blob0(det_, cfg_.min_blob0);
   const int n = napa_detect(det_, img + static_cast<size_t>(oy) * stride + ox, w, h, stride, &p, d, kMaxOut);
   return Merge(d, n, ox, oy, far, out);
 }
@@ -102,6 +103,7 @@ int Detector::Merge(const void *dets, int n, int ox, int oy, bool far, std::vect
   const napa_detection *d = static_cast<const napa_detection *>(dets);
   static const int perm[4] = {1, 0, 3, 2};
   int kept = 0;
+  cnt_.truncated += n >= kMaxOut;
   for (int i = 0; i < n; ++i) {
     if (d[i].decision_margin < cfg_.min_margin) continue;
     Tag t;
@@ -205,6 +207,7 @@ bool Detector::Begin(const uint8_t *img, int w, int h, int stride, int64_t now_u
   s_base_ms_ = s_sweep_ms_ = 0;
   auto t0 = std::chrono::steady_clock::now();
   napa_set_early_slack(det_, cfg_.early_slack);
+  napa_set_min_blob0(det_, cfg_.min_blob0);
   napa_params p{cfg_.far ? cfg_.base_min_tag_px : cfg_.min_tag_px, cfg_.max_hamming, cfg_.min_contrast,
                 cfg_.min_border_cells, cfg_.sharpening_x100};
   if (napa_stream_begin(stream_, img, w, h, stride, &p) != 0) return false;
@@ -222,6 +225,7 @@ bool Detector::Begin(const uint8_t *img, int w, int h, int stride, int64_t now_u
     if (!sweep_stream_) return false;
     auto t1 = std::chrono::steady_clock::now();
     napa_set_early_slack(sweep_det_, cfg_.early_slack);
+    napa_set_min_blob0(sweep_det_, cfg_.min_blob0);
     napa_params q{cfg_.far_min_tag_px, cfg_.max_hamming, cfg_.min_contrast, cfg_.min_border_cells,
                   cfg_.sharpening_x100};
     if (napa_stream_begin(sweep_stream_, img + static_cast<size_t>(s_y0_) * stride, w, s_y1_ - s_y0_, stride, &q) != 0)
@@ -255,7 +259,10 @@ std::vector<Tag> Detector::Finish() {
   napa_detection d[kMaxOut];
   auto t0 = std::chrono::steady_clock::now();
   int n = napa_stream_finish(stream_, d, kMaxOut);
-  Merge(d, n, 0, 0, false, out);
+  if (n < 0)  // allocation failed in the stream: detect the whole frame rather than report no tags
+    Run(s_img_, s_w_, s_h_, s_stride_, cfg_.far ? cfg_.base_min_tag_px : cfg_.min_tag_px, 0, 0, false, out);
+  else
+    Merge(d, n, 0, 0, false, out);
   cnt_.base_ms += s_base_ms_ + Ms(t0);
   if (!cfg_.far) return out;
   Crops(s_img_, s_w_, s_h_, s_stride_, s_now_, out);

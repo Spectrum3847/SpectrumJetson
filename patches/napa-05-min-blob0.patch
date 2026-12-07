@@ -1,0 +1,63 @@
+SpectrumJetson napa-05: napa_set_min_blob0 sets the smallest blob (in samples) kept on the finest pyramid
+level, in napa_detect and the stream. NAPA's gate is (7W+4)/8 = 7 for 36h11, about 14 px at min_tag_px 22;
+Spot's (team581) is 5. 0 keeps NAPA's. Measured on the ICRA/Locus corpora (docs/SPOT-COMPARISON.md).
+Applies after napa-04.
+
+--- a/third_party/napa/napa_core.c
++++ b/third_party/napa/napa_core.c
+@@ -155,6 +155,7 @@
+     uint8_t *tail_row; /* a padded copy of an aliased level's last row, for the SIMD over-read */
+     size_t tail_capacity;
+     int early_slack; /* SpectrumJetson: bits of slack for the early decode (napa_set_early_slack), default 2 */
++    int min_blob0;   /* SpectrumJetson: smallest blob on the finest level in samples (napa_set_min_blob0), 0 = NAPA's */
+ };
+ 
+ typedef struct {
+@@ -398,6 +399,16 @@
+     return 0;
+ }
+ 
++/* SpectrumJetson (patches/napa-05-min-blob0.patch): the smallest blob, in samples, kept on the finest level
++ * (s == base). NAPA's is (7W+4)/8, 7 for 36h11: about 14 px at min_tag_px 22, where the grid stride is
++ * 2 px. 5 (about 10 px, Spot's level-0 gate) finds 10-14 px tags: ICRA corpus recall 56.6% -> 66.8% at
++ * min 22 for +4% time. 0 restores NAPA's. Returns 0, or -1 for a NULL handle or n outside 0 or 3-64. */
++int napa_set_min_blob0(napa_detector *det, int n) {
++    if (det == NULL || n < 0 || (n > 0 && n < 3) || n > 64) return -1;
++    det->min_blob0 = n;
++    return 0;
++}
++
+ napa_detector *napa_create_family(const char *family) {
+     const napa_family *f = find_family(family);
+     if (f == NULL) return NULL;
+@@ -1847,7 +1858,7 @@
+          * tilted by t looks about 1 / cos(t) times longer than it is wide, more with perspective: an 8:1
+          * box admits tilts to about 80 degrees. Clean tags stay readable past 75 degrees whenever their
+          * narrow side is still min_tag_px or more, and decoding rejects thin blobs that aren't tags. */
+-        int min_size = lo;
++        int min_size = s == base && det->min_blob0 ? det->min_blob0 : lo; /* SpectrumJetson napa-05 */
+         /* Dense levels propose small tags only. Larger tags have wider cells and are cheaper to
+          * propose on the next level; the overlapping bands retain steeply tilted small tags. */
+         int max_size = last ? 1 << 30 : hi;
+@@ -2734,7 +2745,8 @@
+     int big = bw > bh ? bw : bh, small = bw < bh ? bw : bh;
+     int max_size = L->last ? 1 << 30 : hi;
+     if (!L->last && S->base == 1 && L->s <= 2 && small > 72) return 0;
+-    if (small < lo || big > max_size || big > 8 * small) return 0;
++    int min_size = L->s == S->base && S->det->min_blob0 ? S->det->min_blob0 : lo; /* napa-05 */
++    if (small < min_size || big > max_size || big > 8 * small) return 0;
+     if ((double)b->count / ((double)bw * bh) < 0.2) return 0;
+     component c;
+     c.count = 0;
+--- a/third_party/napa/napa_core.h
++++ b/third_party/napa/napa_core.h
+@@ -63,6 +63,9 @@
+ /* SpectrumJetson (patches/napa-01-early-slack.patch): the early decode's slack in bits, 0-3 (default 2,
+  * NAPA's built-in value). 0 or -1 if det is NULL or slack is out of range. */
+ NAPA_API int napa_set_early_slack(napa_detector *det, int slack);
++/* SpectrumJetson (patches/napa-05-min-blob0.patch): the smallest blob kept on the finest level, in samples:
++ * 0 (default) for NAPA's (7W+4)/8, or 3-64. 0 or -1 if det is NULL or n is out of range. */
++NAPA_API int napa_set_min_blob0(napa_detector *det, int n);
+ /* SpectrumJetson (patches/napa-03-streaming.patch): napa_detect while the frame arrives, row band by row
+  * band. begin() takes the frame's buffer (rows may still be arriving); feed(rows) says rows [0, rows) are
+  * in it and does the work they allow; finish() completes the frame and returns exactly what napa_detect

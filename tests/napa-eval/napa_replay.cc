@@ -79,7 +79,7 @@ struct Opts {
   // --backend napafar: detector/napa/napa_far (what PhotonVision's NAPA backend runs), far search on.
   int base_min = 32, far_min = 16, bands = 4;
   double sweeps = 60, fixed_sweep_ms = 0.5;
-  int early_slack = 2;
+  int early_slack = 2, min_blob0 = 0;
 };
 
 struct Worker {
@@ -93,6 +93,7 @@ struct Worker {
     } else if (o.backend == "napa") {
       napa = napa_create();
       napa_set_early_slack(napa, o.early_slack);
+      napa_set_min_blob0(napa, o.min_blob0);
     } else {
       td = apriltag_detector_create();
       tf = tag36h11_create();
@@ -122,6 +123,7 @@ struct Worker {
         c.far = true, c.base_min_tag_px = o.base_min, c.far_min_tag_px = o.far_min, c.sweep_bands = o.bands;
         c.sweeps_per_s = o.sweeps, c.fixed_sweep_ms = o.fixed_sweep_ms;
         c.early_slack = o.early_slack;
+        c.min_blob0 = o.min_blob0;
         d->SetConfig(c);
       }
       for (const auto &t : d->Detect(g.data(), w, h, w, us)) {
@@ -222,6 +224,7 @@ int main(int argc, char **argv) {
     else if (a == "--sweeps") o.sweeps = std::atof(v), ++i;
     else if (a == "--fixed-sweep-ms") o.fixed_sweep_ms = std::atof(v), ++i;
     else if (a == "--early-slack") o.early_slack = std::atoi(v), ++i;
+    else if (a == "--min-blob0") o.min_blob0 = std::atoi(v), ++i;
     else if (a == "--profile") prof_path = v, ++i;
     else {
       std::cerr << "unknown option " << a << "\n";
