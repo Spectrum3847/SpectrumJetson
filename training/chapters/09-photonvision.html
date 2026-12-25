@@ -196,7 +196,7 @@
     </div>
     <p class="hint" id="pv-hash-note"></p>
   </div>
-  <div class="callout pitfall"><h5>The one rule</h5><p>Don't upgrade the robot's PhotonLib past the alpha-6 era. Upstream's alpha-7 changed timestamps to nanoseconds (<a href="https://github.com/PhotonVision/photonvision/pull/2566">#2566</a>), which changed the message layout and its hash, and robot code would crash reading from this Jetson. NetworkTables and <span class="term">time sync</span> are the same in both versions.</p></div>
+  <div class="callout pitfall"><h5>The one rule</h5><p>PhotonLib on the robot and PhotonVision on the Jetson must come from the same build. Today both are our 2027 alpha-8 fork. With the 2026 build described here, the rule was to keep the robot's PhotonLib in the alpha-6 era: upstream's alpha-7 changed timestamps to nanoseconds (<a href="https://github.com/PhotonVision/photonvision/pull/2566">#2566</a>), which changed the message layout and its hash, and robot code would have crashed reading from the Jetson. NetworkTables and <span class="term">time sync</span> are the same in both versions.</p></div>
 
   <!-- ───────────── Build and deploy ───────────── -->
   <h3>Building and installing it</h3>
@@ -306,7 +306,7 @@
     <ul>
       <li>PhotonVision runs one VisionRunner thread per camera: grab a frame, run the pipeline (detect, then pose), publish the result to NetworkTables, and feed the dashboard stream.</li>
       <li>Ours is FRC 4143's CUDA fork, merged with upstream v2026.3.4, plus our patches 01–73, running Austin Schuh's detector from frc971/bos.</li>
-      <li>It works with 2027 robot code because the message hash matches. Don't upgrade the robot's PhotonLib past alpha-6.</li>
+      <li>Robot code can read it only when the message hash matches, so today the robot's PhotonLib and the Jetson must both be our 2027 alpha-8 fork.</li>
       <li>The build uses a pinned commit, and the installer refuses a broken jar.</li>
       <li>The best fixes came from measuring: a hidden color decode, a silent 320×240 camera, frozen frames, a leak that only showed after minutes.</li>
     </ul>
