@@ -134,7 +134,7 @@ Site.chapter('pose', (root) => {
       if (!st || !st.w) return;
       const { ctx, w, h } = st;
       ctx.fillStyle = LAB; ctx.fillRect(0, 0, w, h);
-      const px = (K.fy * TAG) / d, px1 = (K.fy * TAG) / (d + 0.0), mid = h * 0.5;
+      const px = (K.fy * TAG) / d, mid = h * 0.5;
       const pin = [w * 0.2, mid], sensorX = w * 0.08;
       const X = (m) => pin[0] + (m / 8) * (w * 0.76);
       const tagH = h * 0.34; // drawn tag height (not to scale)
@@ -162,7 +162,6 @@ Site.chapter('pose', (root) => {
       ctx.fillStyle = AMBER; ctx.font = '600 11px Plus Jakarta Sans'; ctx.fillText('range if 1 px off', Math.min(X(dN), w - 100), ax - 12);
       $('#po-tri-px').textContent = px.toFixed(1) + ' px';
       $('#po-tri-err').textContent = `±${(((dF - dN) / 2) * 100).toFixed(d < 2 ? 1 : 0)} cm`;
-      void px1;
     };
     st = Site.canvas(cv, 0.55, later(draw));
     Site.range($('#po-tri-d'), (v) => { d = v; draw(); }, (v) => v.toFixed(2) + ' m');
@@ -298,7 +297,7 @@ Site.chapter('pose', (root) => {
     };
     tagMeshOf(3, TAGP);
     const tag4Mesh = tagMeshOf(4, TAG4); tag4Mesh.visible = false;
-    const axes = (len, w = 3) => { const g = new THREE.Group(); [[1, 0, 0, 0xef4444], [0, 1, 0, 0x22c55e], [0, 0, 1, 0x3b82f6]].forEach(([x, y, z, c]) => g.add(new THREE.ArrowHelper(W2T(x, y, z).normalize(), new THREE.Vector3(), len, c, len * 0.25, len * 0.14))); void w; return g; };
+    const axes = (len) => { const g = new THREE.Group(); [[1, 0, 0, 0xef4444], [0, 1, 0, 0x22c55e], [0, 0, 1, 0x3b82f6]].forEach(([x, y, z, c]) => g.add(new THREE.ArrowHelper(W2T(x, y, z).normalize(), new THREE.Vector3(), len, c, len * 0.25, len * 0.14))); return g; };
     const tagAx = axes(0.35); tagAx.position.copy(W2T(0.01, TAGP.y, TAGP.z)); scene.add(tagAx);
     const originAx = axes(0.6); scene.add(originAx);
     const label = (text, color) => {

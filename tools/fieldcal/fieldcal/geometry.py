@@ -11,8 +11,6 @@ Conventions (checked against WPILib's AprilTag detector and pose estimator, see 
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 from scipy.spatial.transform import Rotation
 
@@ -88,7 +86,3 @@ def mean_pose(Ts: list[np.ndarray]) -> np.ndarray:
 def angle_between(Ra: np.ndarray, Rb: np.ndarray) -> float:
     """Rotation angle (radians) between two rotations."""
     return float(np.linalg.norm(Rotation.from_matrix(Ra.T @ Rb).as_rotvec()))
-
-
-def deg(x: float) -> float:
-    return math.degrees(x)

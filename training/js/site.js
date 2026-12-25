@@ -53,12 +53,6 @@
     });
   };
 
-  // 0 when el's top reaches the bottom of the screen, 1 when its bottom leaves the top.
-  Site.progress = (el) => {
-    const r = el.getBoundingClientRect(), vh = innerHeight;
-    return Site.clamp((vh - r.top) / (vh + r.height), 0, 1);
-  };
-
   // Scrollytelling: calls cb(index, stepEl) as each .step crosses the middle of the screen.
   // The active step is the visible step whose text box is closest to the middle of the screen,
   // recomputed on every scroll, so it can't get stuck in either direction (a thin
