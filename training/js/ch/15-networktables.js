@@ -205,7 +205,6 @@ Site.chapter('networktables', (root) => {
     ]);
     const el = $('#n-tree'), info = $('#n-info');
     let selBtn = null;
-    const pathOf = [];
     const render = (node, path) => {
       const li = document.createElement('li');
       const b = document.createElement('button');
@@ -225,7 +224,6 @@ Site.chapter('networktables', (root) => {
       return li;
     };
     const ul = document.createElement('ul'); ul.appendChild(render(tree, '')); el.appendChild(ul);
-    void pathOf;
     // open the root and TopLeft, select rawBytes
     tree.btn.click(); tree.kids[0].btn.click(); tree.kids[0].kids[0].btn.click();
   }

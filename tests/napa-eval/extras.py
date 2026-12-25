@@ -50,7 +50,6 @@ for k in Z.files:
 VARS = list(R)
 FIELD_L, FIELD_W = 16.518, 8.043
 H2 = g.TAG_SIZE / 2
-TAG_LOCAL = np.array([[-H2, H2, 0], [H2, H2, 0], [H2, -H2, 0], [-H2, -H2, 0]])
 
 
 def pct(a, q):
@@ -336,11 +335,6 @@ for pair in args.pairs.split(","):
 # ------------------------------------------------------------------------------------------------
 # 3b. Multi-tag: frames where extras join other tags. The same frame without the extras (variant a)
 # against with them (variant b): reprojection, std dev, and agreement between the two cameras.
-
-
-def frame_ids(v):
-    o = OBS[v]
-    return {f"{m}|{c}|{t:.0f}": i for i, (m, c, t) in enumerate(zip(o["match"], o["camera"], o["t"]))}
 
 
 P("\n=== 3b. Multi-tag: frames where extras join other tags")

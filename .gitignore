@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 staging/
 .spectrum-commit
+# rebuilt by tests/calibration-analysis/analyze.py
+tests/calibration-analysis/*.npy
+tests/calibration-analysis/*.npz

@@ -1,6 +1,6 @@
 <style>
   #linux .split > *, #linux .os > * { min-width: 0; }
-  @media (max-width: 700px) { #linux .flow .node { flex: none; } #linux .clock { font-size: 1.5rem; } #linux .bus-scale span:nth-child(2) { display: none; } }
+  @media (max-width: 700px) { #linux .flow .node { flex: none; } #linux .clock { font-size: 1.5rem; } }
   #linux .mark.end span { transform: translateX(-92%); }
   /* layered OS stack */
   #linux .os { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; align-items: start; }
@@ -114,7 +114,7 @@
   #linux .do b { color: #fff; }
   @media (max-width: 560px) { #linux .diff { font-size: .7rem; } }
   /* after the font shorthands above, which reset these: no "->" arrows in code */
-  #linux .diff, #linux .diff div, #linux .conf, #linux .svc, #linux .kmsg, #linux code { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+  #linux .diff, #linux .diff div, #linux .conf, #linux .svc, #linux code { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
   /* phones: a compact stack (only the active layer shows its subtitle) so the lab fits a screen */
   @media (max-width: 640px) {
     #linux #l-os-seg { display: flex; flex-wrap: nowrap; }

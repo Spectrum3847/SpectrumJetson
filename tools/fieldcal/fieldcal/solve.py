@@ -233,15 +233,6 @@ def initialize(cams: dict[str, Camera], obs: list[Observation], layout: dict[int
     return ref, segs, rig_cam
 
 
-def _pseudo_huber(v: np.ndarray, c: float) -> np.ndarray:
-    """Scales a residual vector so its squared length is the pseudo-Huber cost: quadratic below c,
-    growing linearly above it."""
-    n2 = float(v @ v)
-    if n2 < 1e-18:
-        return v
-    return v * np.sqrt(2 * c * c * (np.sqrt(1 + n2 / (c * c)) - 1) / n2)
-
-
 def _pseudo_huber_rows(V: np.ndarray, c: float) -> np.ndarray:
     n2 = np.sum(V * V, axis=1, keepdims=True)
     with np.errstate(divide="ignore", invalid="ignore"):

@@ -313,10 +313,6 @@ def boot_diff(clusters, a, b, stat):
     return np.percentile(d, [2.5, 97.5])
 
 
-def rstd(x):
-    return 1.4826 * np.median(np.abs(x - np.median(x)))
-
-
 _full = {}
 
 
