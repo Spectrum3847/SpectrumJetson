@@ -74,25 +74,6 @@ def version_key(tag):
     return nums + [0] * (6 - len(nums)) if "alpha" not in tag and "beta" not in tag else nums
 
 
-def report_fork():
-    sha = pin("scripts/host/03-build-photonvision-fork.sh", r"^FORK_SHA=([0-9a-f]+)")
-    d = clone("https://github.com/FRC-Team-4143/photonvision.git", "pv4143")
-    head = sh("git", "rev-parse", "origin/HEAD", cwd=d).stdout.strip()
-    new = commits(d, sha, head)
-    if not new:
-        return None
-    ok, total, fail = try_patches(d, head, r"photonvision-\d+.*\.patch")
-    patches = (f"All {total} `photonvision-*` patches apply to `{head[:8]}`." if not fail else
-               f"**{ok} of {total} patches apply**; the first that doesn't is `{fail}`.")
-    return {
-        "key": f"pv4143:{head}",
-        "title": "Upstream: FRC-Team-4143/photonvision (the CUDA fork we build on)",
-        "body": f"We pin `{sha[:8]}` (`scripts/host/03-build-photonvision-fork.sh`). {len(new)} new commit(s) on its default branch:\n\n"
-                + "\n".join(f"- {c}" for c in new[:40]) + ("\n- …" if len(new) > 40 else "")
-                + f"\n\n{patches}\n\nTo update: change `FORK_SHA`, rebuild (`03-build-photonvision-fork.sh`), fix any patch that no longer applies, then run the test suites.",
-    }
-
-
 def report_photonvision():
     pinned = re.search(r"photonvision-00-upstream-(v[\d.]+)\.patch", " ".join(os.listdir(os.path.join(REPO, "patches")))).group(1)
     next_reviewed = pin("scripts/ci/upstream-pins.env", r"^PV_NEXT_REVIEWED=(v[\w.-]+)")
@@ -246,7 +227,6 @@ def sync_issue(report, title):
 
 def main():
     checks = [
-        ("Upstream: FRC-Team-4143/photonvision (the CUDA fork we build on)", report_fork),
         ("Upstream: PhotonVision releases", report_photonvision),
         ("Upstream: frc971/bos (the CUDA AprilTag detector)", report_bos),
         ("Upstream: RealtimeRoboticsGroup/aos (where Austin develops the detector now)", report_aos),

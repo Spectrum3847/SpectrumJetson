@@ -11,7 +11,7 @@ search is off. The fork's current branch is `spectrum-2027`.
 ## Map
 - `config.env`: team settings the scripts source (TEAM_NUMBER, L4T_VERSION, ...).
 - `scripts/host/`: run on the x86 laptop (BSP, flash, backup/restore, `setup-jetson.sh`).
-  `03-build-photonvision-fork.sh` builds the **2026** jar (4143 fork + `patches/photonvision-*`).
+  `03-build-photonvision-fork.sh` builds the 2027 jar from the fork at its pinned `FORK_SHA`.
 - `scripts/jetson/`: run on the Jetson, numbered in install order; `install.sh` runs them all.
 - `detector/`: GPU detector JNI (971/bos), far search, NVJPG, stream decoder, TensorRT YOLO.
   `detector/napa/`: NAPA CPU detector wrapper (`napa_far.cc`) and its JNI.

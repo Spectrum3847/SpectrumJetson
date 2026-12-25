@@ -9,7 +9,7 @@
 # of building allwpilib, the detector and the jar: ~25 minutes shorter, and no Java build here.
 #
 # It waits for the Jetson to boot, copies this repo, the PhotonVision jar (building it if there
-# isn't one in out/), and any settings or model over, then runs scripts/jetson/install.sh there
+# isn't a 2027 one in out/), and any settings or model over, then runs scripts/jetson/install.sh there
 # under nohup (an SSH drop doesn't stop it) and follows its progress. About an hour. Run it again
 # after a failure: install.sh carries on from the failed step.
 #
@@ -42,11 +42,12 @@ ssh-keygen -R "$JETSON" >/dev/null 2>&1 || true
 ssh-keyscan -T 5 "$JETSON" 2>/dev/null >> ~/.ssh/known_hosts
 "${SSH[@]}" true || { echo "Key login refused: run prestage-rootfs.sh before flashing, or ssh-copy-id -i $KEY.pub $U@$JETSON" >&2; exit 1; }
 
-JAR=$(ls -t "$REPO_ROOT"/out/*linuxarm64.jar 2>/dev/null | head -1 || true)
+# v2027 only: a 2026 jar left in out/ must not be installed.
+JAR=$(ls -t "$REPO_ROOT"/out/photonvision-*v2027*linuxarm64.jar 2>/dev/null | head -1 || true)
 if [[ -z $JAR && -z $PREBUILT ]]; then
   echo "==> Building the PhotonVision jar"
   timeout 1200 "$REPO_ROOT/scripts/host/03-build-photonvision-fork.sh"
-  JAR=$(ls -t "$REPO_ROOT"/out/*linuxarm64.jar | head -1)
+  JAR=$(ls -t "$REPO_ROOT"/out/photonvision-*v2027*linuxarm64.jar | head -1)
 fi
 
 # Which commit the Jetson's copy came from (it has no .git), for make-prebuilt-bundle.sh: "-dirty"
