@@ -200,7 +200,7 @@
 
   <!-- ───────────── Build and deploy ───────────── -->
   <h3>Building and installing it</h3>
-  <p class="prose">Our build script (<code>scripts/host/03-build-photonvision-fork.sh</code>) runs on a laptop: it downloads 4143's fork at one exact commit, applies every <code>photonvision-*.patch</code> in order (what a patch is: <a href="#linux">chapter 06</a>), and builds a single 76 MB <span class="term" data-term="jar" data-def="Java ARchive: one zip file holding a whole Java program. PhotonVision ships as one jar, about 76 MB.">jar</span> in about 30 seconds. If a patch no longer fits, the build stops instead of guessing.</p>
+  <p class="prose">Our build script (<code>scripts/host/03-build-photonvision-fork.sh</code>) runs on a laptop. Today it builds our 2027 fork at one exact commit, with no patches. For the 2026 build described here, it downloaded 4143's fork at one exact commit, applied every <code>photonvision-*.patch</code> in order (what a patch is: <a href="#linux">chapter 06</a>), and built a single 76 MB <span class="term" data-term="jar" data-def="Java ARchive: one zip file holding a whole Java program. PhotonVision ships as one jar, about 76 MB.">jar</span> in about 30 seconds. If a patch no longer fit, the build stopped instead of guessing.</p>
 
   <figure class="fig buildfig full">
     <p class="do">Press <b>Build and install</b>, then try a truncated jar.</p>
@@ -307,7 +307,7 @@
       <li>PhotonVision runs one VisionRunner thread per camera: grab a frame, run the pipeline (detect, then pose), publish the result to NetworkTables, and feed the dashboard stream.</li>
       <li>Ours is FRC 4143's CUDA fork, merged with upstream v2026.3.4, plus our patches 01–73, running Austin Schuh's detector from frc971/bos.</li>
       <li>It works with 2027 robot code because the message hash matches. Don't upgrade the robot's PhotonLib past alpha-6.</li>
-      <li>The build applies every patch to a pinned commit, and the installer refuses a broken jar.</li>
+      <li>The build uses a pinned commit, and the installer refuses a broken jar.</li>
       <li>The best fixes came from measuring: a hidden color decode, a silent 320×240 camera, frozen frames, a leak that only showed after minutes.</li>
     </ul>
   </div>

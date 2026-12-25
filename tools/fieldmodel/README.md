@@ -2,9 +2,9 @@
 
 Builds `assets/field-models/2026-rebuilt.glb`, the real 2026 REBUILT field in PhotonVision's Field
 Calibration page (3D view). The source is *FIRST*'s official field CAD, the STEP linked from the
-[Playing Field page](https://www.firstinspires.org/resources/library/frc/playing-field). The jar
-build (`scripts/host/03-build-photonvision-fork.sh`) copies the model into PhotonVision's web UI,
-which serves it at `fieldmodels/`.
+[Playing Field page](https://www.firstinspires.org/resources/library/frc/playing-field). The 2026
+jar build copied the model into PhotonVision's web UI, which served it at `fieldmodels/`. The 2027
+fork doesn't have that page, so the current jar build leaves the model out.
 
 ```bash
 tools/fieldmodel/build.sh
